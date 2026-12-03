@@ -1,0 +1,13 @@
+# Minimal SearXNG settings for DISCUTOX (local, single user).
+use_default_settings: true
+general:
+  instance_name: "DISCUTOX search"
+server:
+  limiter: false            # local-only instance; DISCUTOX paces its own queries
+  public_instance: false
+  image_proxy: false
+search:
+  safe_search: 1
+  formats:
+    - html
+    - json                  # DISCUTOX uses the JSON API

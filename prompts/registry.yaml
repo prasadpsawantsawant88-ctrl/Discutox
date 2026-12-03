@@ -1,0 +1,190 @@
+# DISCUTOX prompt registry.
+# Every prompt the app can send is listed here with metadata. The composer
+# refuses to render prompts that are not registered, are missing inputs, or are
+# used in a stage they are not compatible with.
+#
+# Fields
+#   id / version     unique id; bump version when wording changes (stats are kept per version)
+#   kind             task    = full prompt sent to a model
+#                    module  = category guidance spliced into task prompts (never sent alone)
+#                    core    = immutable rule block
+#   stage            workflow stage the prompt may run in
+#   task             router task (config/models.yaml task_preferences)
+#   inputs           required template variables
+#   output_schema    pydantic schema name in prompt_engine/schemas.py, or "text"
+#   max_input_tokens / max_output_tokens   per-call budgets (estimated tokens)
+#   requires         model capabilities
+#   status           stable | experimental (experimental never auto-selected)
+
+core:
+  - {id: global_constraints, version: 2, file: core/global_constraints.md, kind: core}
+  - {id: evidence_rules,     version: 2, file: core/evidence_rules.md,     kind: core}
+  - {id: citation_rules,     version: 2, file: core/citation_rules.md,     kind: core}
+
+prompts:
+  # ---------- routing ----------
+  - id: classify_question
+    version: 2
+    file: routing/classify_question.md
+    kind: task
+    stage: classify
+    task: classification
+    purpose: Classify an ambiguous question when local rules are not confident.
+    inputs: [question, conversation_context, categories]
+    output_schema: QuestionClassification
+    max_input_tokens: 1000
+    max_output_tokens: 300
+    requires: [structured_output]
+    next_stages: [plan]
+    status: stable
+
+  - id: plan_research
+    version: 3
+    file: routing/plan_research.md
+    kind: task
+    stage: plan
+    task: planning
+    purpose: Choose workflow, platforms and search queries in one call.
+    inputs: [question, conversation_context, category, category_guidance, workflow_catalogue, platform_catalogue, query_budget, filters, today]
+    output_schema: ResearchPlan
+    max_input_tokens: 2500
+    max_output_tokens: 800
+    requires: [structured_output]
+    next_stages: [search]
+    status: stable
+
+  - id: route_followup
+    version: 2
+    file: routing/route_followup.md
+    kind: task
+    stage: route
+    task: classification
+    purpose: Decide whether a follow-up can reuse evidence or needs new search.
+    inputs: [question, conversation_context, evidence_index]
+    output_schema: FollowupRoute
+    max_input_tokens: 1800
+    max_output_tokens: 250
+    requires: [structured_output]
+    next_stages: [synthesize, plan]
+    status: stable
+
+  # ---------- category modules (spliced into plan / analysis / synthesis) ----------
+  - {id: mod_general,       version: 2, file: research/general_discussion.md,  kind: module, categories: [general]}
+  - {id: mod_product,       version: 2, file: research/product_research.md,    kind: module, categories: [product]}
+  - {id: mod_employer,      version: 2, file: research/employer_research.md,   kind: module, categories: [employer]}
+  - {id: mod_career,        version: 2, file: research/career_research.md,     kind: module, categories: [career]}
+  - {id: mod_comparison,    version: 2, file: research/comparison_research.md, kind: module, categories: [comparison]}
+  - {id: mod_technology,    version: 1, file: research/technology_research.md, kind: module, categories: [technology]}
+  - {id: mod_pain_points,   version: 1, file: research/pain_point_discovery.md, kind: module, categories: [pain_points, market]}
+  - {id: mod_fact_check,    version: 2, file: research/fact_checking.md,       kind: module, categories: [fact_check]}
+  - {id: mod_investment,    version: 1, file: research/investment_sentiment.md, kind: module, categories: [investment]}
+  - {id: mod_trend,         version: 1, file: research/trend_research.md,      kind: module, categories: [trend]}
+  - {id: mod_contrarian,    version: 2, file: research/contrarian_research.md, kind: module, categories: [contrarian]}
+
+  # ---------- analysis ----------
+  - id: evidence_analysis
+    version: 2
+    file: analysis/evidence_analysis.md
+    kind: task
+    stage: analyze
+    task: evidence_analysis
+    purpose: Themes, consensus, disagreements, firsthand/promotional flags and sufficiency in one structured pass.
+    inputs: [question, category_guidance, evidence_block, gap_round_allowed]
+    output_schema: EvidenceAnalysis
+    max_input_tokens: 12000
+    max_output_tokens: 1200
+    requires: [structured_output]
+    next_stages: [gap_search, synthesize]
+    status: stable
+
+  # ---------- synthesis ----------
+  - id: conversational_answer
+    version: 3
+    file: synthesis/conversational_answer.md
+    kind: task
+    stage: synthesize
+    task: synthesis
+    purpose: Default conversational answer with inline citations.
+    inputs: [question, conversation_context, category_guidance, analysis_notes, evidence_block, answer_style, coverage_note, language]
+    output_schema: text
+    max_input_tokens: 30000
+    max_output_tokens: 3500
+    requires: [streaming]
+    next_stages: [validate]
+    status: stable
+
+  - id: comparison_answer
+    version: 2
+    file: synthesis/comparison_answer.md
+    kind: task
+    stage: synthesize
+    task: synthesis
+    purpose: Side-by-side comparison on consistent criteria.
+    inputs: [question, conversation_context, category_guidance, analysis_notes, evidence_block, answer_style, coverage_note, language]
+    output_schema: text
+    max_input_tokens: 30000
+    max_output_tokens: 3500
+    requires: [streaming]
+    next_stages: [validate]
+    status: stable
+
+  - id: followup_answer
+    version: 2
+    file: followups/followup_answer.md
+    kind: task
+    stage: synthesize
+    task: synthesis
+    purpose: Answer a follow-up using evidence already collected.
+    inputs: [question, conversation_context, evidence_block, answer_style, language]
+    output_schema: text
+    max_input_tokens: 16000
+    max_output_tokens: 1800
+    requires: [streaming]
+    next_stages: [validate]
+    status: stable
+
+  - id: challenge_answer
+    version: 2
+    file: followups/challenge_answer.md
+    kind: task
+    stage: synthesize
+    task: synthesis
+    purpose: Present the strongest contrary evidence to a previous answer.
+    inputs: [question, previous_answer, evidence_block, coverage_note, language]
+    output_schema: text
+    max_input_tokens: 20000
+    max_output_tokens: 2500
+    requires: [streaming]
+    next_stages: [validate]
+    status: stable
+
+  - id: insufficient_evidence
+    version: 2
+    file: synthesis/insufficient_evidence.md
+    kind: task
+    stage: synthesize
+    task: synthesis
+    purpose: Qualified answer when very little usable evidence was found.
+    inputs: [question, evidence_block, coverage_note, language]
+    output_schema: text
+    max_input_tokens: 6000
+    max_output_tokens: 900
+    requires: [streaming]
+    next_stages: [validate]
+    status: stable
+
+  # ---------- verification ----------
+  - id: citation_correction
+    version: 2
+    file: verification/citation_correction.md
+    kind: task
+    stage: correct
+    task: citation_correction
+    purpose: Fix or qualify sentences whose citations do not support them.
+    inputs: [flagged_claims]
+    output_schema: CitationCorrections
+    max_input_tokens: 5000
+    max_output_tokens: 1000
+    requires: [structured_output]
+    next_stages: [done]
+    status: stable

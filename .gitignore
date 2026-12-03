@@ -1,0 +1,27 @@
+# secrets & local data
+.env
+data/
+*.db
+*.db-wal
+*.db-shm
+*.log
+infrastructure/searxng/.secret
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# node
+frontend/node_modules/
+frontend/.next/
+frontend/tsconfig.tsbuildinfo
+# frontend/out is committed on purpose so end users do not need Node.js
+
+# os/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+evaluations/results/live_*.json

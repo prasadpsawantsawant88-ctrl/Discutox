@@ -1,0 +1,72 @@
+# Research workflows. The planner (Gemini) may RECOMMEND one of these ids;
+# the backend validates the id and enforces the stage graph below.
+# Stages not listed in a workflow's `transitions` can never run in it.
+
+stages: [route, classify, plan, search, retrieve, process, analyze, gap_search, synthesize, validate, correct, done]
+
+workflows:
+  standard_research:
+    description: New research on a topic; discussion, product, employer, career, technology, trend, fact-check questions.
+    transitions:
+      route: [classify, plan]
+      classify: [plan]
+      plan: [search]
+      search: [retrieve, process]
+      retrieve: [process]
+      process: [analyze, synthesize]
+      analyze: [gap_search, synthesize]
+      gap_search: [retrieve, process]
+      synthesize: [validate]
+      validate: [correct, done]
+      correct: [done]
+  comparison_research:
+    description: Compare two or more products, companies, technologies or career paths on consistent criteria.
+    transitions:
+      route: [classify, plan]
+      classify: [plan]
+      plan: [search]
+      search: [retrieve, process]
+      retrieve: [process]
+      process: [analyze, synthesize]
+      analyze: [gap_search, synthesize]
+      gap_search: [retrieve, process]
+      synthesize: [validate]
+      validate: [correct, done]
+      correct: [done]
+  followup_reuse:
+    description: Answer a follow-up from evidence already collected in this conversation. No new search.
+    transitions:
+      route: [synthesize]
+      synthesize: [validate]
+      validate: [correct, done]
+      correct: [done]
+  followup_expand:
+    description: Add new evidence to an existing conversation (expand research or targeted follow-up).
+    transitions:
+      route: [plan]
+      plan: [search]
+      search: [retrieve, process]
+      retrieve: [process]
+      process: [analyze, synthesize]
+      analyze: [synthesize]
+      synthesize: [validate]
+      validate: [correct, done]
+      correct: [done]
+  challenge_research:
+    description: Look specifically for evidence that contradicts the previous answer.
+    transitions:
+      route: [plan]
+      plan: [search]
+      search: [retrieve, process]
+      retrieve: [process]
+      process: [analyze, synthesize]
+      analyze: [synthesize]
+      synthesize: [validate]
+      validate: [correct, done]
+      correct: [done]
+
+# Hard ceilings that no model output can change.
+limits:
+  max_stage_executions: 16
+  max_gap_rounds: 2
+  max_correction_passes: 1

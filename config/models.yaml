@@ -1,0 +1,77 @@
+# DISCUTOX model registry configuration
+#
+# Models are DISCOVERED at runtime from your API key (client.models.list()).
+# This file only supplies rules and conservative defaults; it does not hardcode
+# a single model. Anything discovery cannot tell us (free-tier eligibility,
+# per-model limits) is set here explicitly and conservatively.
+#
+# Free-tier facts were checked against https://ai.google.dev/gemini-api/docs/pricing
+# and /rate-limits in December 2026: Flash and Flash-Lite families have a free
+# tier; Pro-family models moved to paid-only in April 2026. Re-check those pages
+# if Google changes terms. Limits below are LOCAL safety limits, not Google's.
+
+version: 3
+
+# Family rules, matched in order against the model id (without "models/").
+families:
+  - category: lite
+    pattern: 'gemini-(?P<ver>[\d.]+)-flash-lite'
+    free_tier: true
+    capabilities: [structured_output, streaming, grounding]
+    local_rpm: 10
+  - category: flash
+    pattern: 'gemini-(?P<ver>[\d.]+)-flash(?!-lite)'
+    free_tier: true
+    capabilities: [structured_output, streaming, grounding]
+    local_rpm: 8
+  - category: pro
+    pattern: 'gemini-(?P<ver>[\d.]+)-pro'
+    free_tier: false        # paid-only since April 2026; disabled in Zero-Cost Mode
+    capabilities: [structured_output, streaming, grounding]
+    local_rpm: 4
+
+# Model ids containing any of these fragments are never used for text research.
+exclude_fragments: [image, tts, audio, live, embedding, native, computer-use, robotics, -latest, learnlm, gemma, veo, imagen, aqa, nano]
+
+# Preview models often get free quota but change without notice. They are
+# allowed, ranked below stable models of the same version.
+allow_preview: true
+allow_experimental: false
+
+# Used only if discovery fails (no network / no key yet). These are hints;
+# any id that returns 404 is marked unavailable automatically.
+seed_models:
+  - gemini-2.5-flash-lite
+  - gemini-2.5-flash
+  - gemini-2.5-pro
+
+# Task -> ordered list of preferred categories. The router picks the cheapest
+# eligible category first and only moves up when needed.
+task_preferences:
+  classification:     [lite, flash]
+  planning:           [lite, flash]
+  query_generation:   [lite, flash]
+  evidence_analysis:  [flash, lite]
+  synthesis_quick:    [flash, lite]
+  synthesis_deep:     [pro, flash, lite]
+  citation_correction: [lite, flash]
+  grounded_search:    [flash, lite]
+
+# Fallback and retry policy
+retry:
+  max_attempts_per_call: 4        # across all models for one logical call
+  same_model_retries: 1           # quick retry on transient error before switching
+  base_backoff_seconds: 1.0
+  max_backoff_seconds: 12.0
+  max_provider_retry_delay_seconds: 20   # longer RetryInfo delays => switch model instead of waiting
+  request_timeout_seconds: 60
+
+health:
+  failure_threshold: 3            # consecutive failures -> cooldown
+  cooldown_seconds:
+    rate_limit: 60
+    overloaded: 45
+    server: 30
+    timeout: 30
+    invalid_output: 120
+    unavailable: 86400

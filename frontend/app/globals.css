@@ -1,0 +1,91 @@
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/space-grotesk";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Palette sampled from the DISCUTOX logo: orchid lavender #E8A8F8, pale lavender #F0D0F8,
+   deepened to violet for contrast on light surfaces. */
+:root {
+  --bg: 251 249 253;
+  --surface: 255 255 255;
+  --raised: 246 241 250;
+  --line: 230 222 238;
+  --ink: 30 22 38;
+  --muted: 102 90 116;
+  --faint: 150 139 163;
+  --accent: 126 48 170;      /* violet */
+  --accent2: 196 70 160;     /* magenta-pink */
+  --lav: 232 168 248;        /* logo lavender */
+  --good: 22 140 92;
+  --warn: 176 112 10;
+  --bad: 196 52 70;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: 13 11 17;
+  --surface: 21 18 27;
+  --raised: 30 25 38;
+  --line: 45 38 56;
+  --ink: 238 232 244;
+  --muted: 170 159 184;
+  --faint: 118 108 132;
+  --accent: 232 168 248;
+  --accent2: 243 143 208;
+  --lav: 240 208 248;
+  --good: 94 214 160;
+  --warn: 240 190 90;
+  --bad: 255 128 140;
+  color-scheme: dark;
+}
+
+html, body { background: rgb(var(--bg)); color: rgb(var(--ink)); }
+body { font-family: theme("fontFamily.sans"); -webkit-font-smoothing: antialiased; }
+
+::selection { background: rgb(var(--lav) / 0.35); }
+
+.brand-gradient { background-image: linear-gradient(115deg, rgb(var(--accent2)), rgb(var(--accent)) 55%, rgb(var(--lav))); }
+.brand-text {
+  background-image: linear-gradient(100deg, rgb(var(--accent2)), rgb(var(--accent)) 60%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.glow { box-shadow: 0 0 0 1px rgb(var(--line)), 0 18px 50px -24px rgb(var(--accent) / 0.45); }
+
+.scroll-thin { scrollbar-width: thin; scrollbar-color: rgb(var(--line)) transparent; }
+.scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: rgb(var(--line)); border-radius: 8px; }
+
+:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; border-radius: 6px; }
+
+/* Answer typography */
+.answer { font-size: 15.5px; line-height: 1.72; }
+.answer p { margin: 0.65em 0; }
+.answer h1, .answer h2, .answer h3 { font-family: theme("fontFamily.display"); font-weight: 600; letter-spacing: -0.01em; margin: 1.2em 0 0.4em; line-height: 1.3; }
+.answer h1 { font-size: 1.25rem; } .answer h2 { font-size: 1.12rem; } .answer h3 { font-size: 1rem; }
+.answer ul, .answer ol { margin: 0.5em 0 0.8em; padding-left: 1.3em; }
+.answer ul { list-style: disc; } .answer ol { list-style: decimal; }
+.answer li { margin: 0.28em 0; }
+.answer li::marker { color: rgb(var(--faint)); }
+.answer strong { font-weight: 700; }
+.answer blockquote { border-left: 3px solid rgb(var(--lav) / 0.6); padding: 0.1em 0 0.1em 0.9em; color: rgb(var(--muted)); margin: 0.8em 0; }
+.answer a:not(.cite) { color: rgb(var(--accent)); text-decoration: underline; text-underline-offset: 2px; }
+.answer code { font-family: theme("fontFamily.mono"); font-size: 0.88em; background: rgb(var(--raised)); padding: 0.1em 0.35em; border-radius: 5px; }
+.answer table { width: 100%; border-collapse: collapse; margin: 0.9em 0; font-size: 0.93em; display: block; overflow-x: auto; }
+.answer th, .answer td { border: 1px solid rgb(var(--line)); padding: 0.5em 0.7em; text-align: left; vertical-align: top; }
+.answer th { background: rgb(var(--raised)); font-weight: 650; }
+.answer > :first-child { margin-top: 0; }
+
+.caret::after { content: ""; display: inline-block; width: 7px; height: 1.05em; margin-left: 2px; vertical-align: -0.15em;
+  background: rgb(var(--accent)); animation: pulseDot 1s steps(2) infinite; border-radius: 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+@media print {
+  aside, .no-print, form { display: none !important; }
+  body, html { background: #fff; color: #111; }
+  .answer a.cite { color: #6b2a8f; }
+}

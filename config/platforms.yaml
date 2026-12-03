@@ -1,0 +1,41 @@
+# Platform catalogue.
+# access: how DISCUTOX may obtain content.
+#   extract   - fetch the public page (robots.txt respected) and extract text
+#   indexed   - use only what the search index returns (title + snippet). We do
+#               not fetch these pages: login walls, anti-scraping terms, or
+#               API-only access make page fetching inappropriate.
+#   api       - dedicated public API connector
+# Discovery of other forums/blogs is automatic: unknown domains default to
+# `extract` with robots.txt checks.
+
+platforms:
+  reddit:        {name: Reddit,        domains: [reddit.com, redd.it],            access: indexed, kind: forum}
+  quora:         {name: Quora,         domains: [quora.com],                      access: indexed, kind: qa}
+  linkedin:      {name: LinkedIn,      domains: [linkedin.com],                   access: indexed, kind: professional}
+  glassdoor:     {name: Glassdoor,     domains: [glassdoor.com, glassdoor.co.in, glassdoor.co.uk], access: indexed, kind: reviews}
+  ambitionbox:   {name: AmbitionBox,   domains: [ambitionbox.com],                access: indexed, kind: reviews}
+  indeed:        {name: Indeed,        domains: [indeed.com],                     access: indexed, kind: reviews}
+  x:             {name: X (Twitter),   domains: [x.com, twitter.com],             access: indexed, kind: social}
+  facebook:      {name: Facebook,      domains: [facebook.com],                   access: indexed, kind: social}
+  instagram:     {name: Instagram,     domains: [instagram.com],                  access: indexed, kind: social}
+  youtube:       {name: YouTube,       domains: [youtube.com, youtu.be],          access: indexed, kind: video}
+  trustpilot:    {name: Trustpilot,    domains: [trustpilot.com],                 access: indexed, kind: reviews}
+  hackernews:    {name: Hacker News,   domains: [news.ycombinator.com],           access: api, kind: forum, connector: hackernews}
+  stackexchange: {name: Stack Exchange, domains: [stackoverflow.com, stackexchange.com, superuser.com, serverfault.com, askubuntu.com], access: api, kind: qa, connector: stackexchange}
+  github:        {name: GitHub Discussions, domains: [github.com],               access: api, kind: forum, connector: github}
+  lemmy:         {name: Lemmy,         domains: [lemmy.world, lemmy.ml, programming.dev, beehaw.org], access: api, kind: forum, connector: lemmy}
+  bluesky:       {name: Bluesky,       domains: [bsky.app],                       access: api, kind: social, connector: bluesky}
+  devto:         {name: DEV Community, domains: [dev.to],                         access: extract, kind: blog}
+  medium:        {name: Medium,        domains: [medium.com],                     access: extract, kind: blog}
+  mastodon:      {name: Mastodon,      domains: [mastodon.social, fosstodon.org, hachyderm.io], access: indexed, kind: social}
+  teambhp:       {name: Team-BHP,      domains: [team-bhp.com],                   access: extract, kind: forum}
+  tripadvisor:   {name: Tripadvisor,   domains: [tripadvisor.com, tripadvisor.in], access: indexed, kind: reviews}
+  amazon:        {name: Amazon reviews, domains: [amazon.com, amazon.in],         access: indexed, kind: reviews}
+
+# Platforms the planner may pick (shown to the model). Unknown names are ignored.
+selectable: [reddit, quora, linkedin, glassdoor, ambitionbox, x, youtube, hackernews, stackexchange, github, lemmy, bluesky, devto, medium, trustpilot, teambhp, amazon, forums, blogs]
+
+# Pseudo-platforms that become open web discovery queries
+discovery:
+  forums: 'forum OR community OR discussion OR thread'
+  blogs:  'blog OR experience OR review'

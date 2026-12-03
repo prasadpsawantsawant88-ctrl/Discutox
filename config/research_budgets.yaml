@@ -1,0 +1,50 @@
+# Starting research budgets. These are MAXIMUMS, not targets.
+# ai_requests counts every Gemini call: routing, retries, fallbacks, grounding.
+depths:
+  quick:
+    search_queries: 4
+    candidate_urls: 15
+    sources_analyzed: 8
+    ai_requests: 4
+    extra_rounds: 0
+    extract_concurrency: 6
+    deadline_seconds: 45
+    passage_chars_per_source: 1200
+    synthesis_input_tokens: 8000
+    synthesis_output_tokens: 1500
+    analysis_stage: false
+  deep:
+    search_queries: 8
+    candidate_urls: 40
+    sources_analyzed: 20
+    ai_requests: 8
+    extra_rounds: 1
+    extract_concurrency: 8
+    deadline_seconds: 110
+    passage_chars_per_source: 1500
+    synthesis_input_tokens: 20000
+    synthesis_output_tokens: 3000
+    analysis_stage: true
+  comprehensive:
+    search_queries: 15
+    candidate_urls: 80
+    sources_analyzed: 40
+    ai_requests: 12
+    extra_rounds: 2
+    extract_concurrency: 8
+    deadline_seconds: 200
+    passage_chars_per_source: 1300
+    synthesis_input_tokens: 30000
+    synthesis_output_tokens: 3500
+    analysis_stage: true
+
+# Global daily safety cap across all research (local counter; see docs/MODELS.md:
+# it is NOT a guarantee against charges - keep billing disabled on the project).
+daily_ai_request_budget: 200
+
+# When fewer than this many requests remain today, depth is reduced automatically.
+low_quota_threshold: 20
+
+per_platform_share_max: 0.45   # diversity: no platform may fill more than 45% of analysed sources
+min_sources_for_answer: 2
+min_sources_for_charts: 5

@@ -1,0 +1,6 @@
+.venv
+.env
+data
+frontend/node_modules
+frontend/.next
+**/__pycache__
